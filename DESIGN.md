@@ -726,6 +726,9 @@ npm と crates.io の両方で、実装前に行う「場所取り公開」を�
   facade を実装する時点で、必要なものだけ公開に切り替える。
 - crates.io は公開済みバージョンを削除できない（yank のみ）。0.0.0 は
   「予約である」ことを README に明記し、実利用を推奨しない。
+- 補足: `GET /api/v1/me` は API トークンを受け付けず、403
+  （`this action can only be performed on the crates.io website`）を返す。
+  トークンの疎通確認にこのエンドポイントを使わない。
 
 ### 14.6 公開フロー（Trusted Publishing）
 
