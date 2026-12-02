@@ -1,6 +1,6 @@
 {
   "name": "web-transporter",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Rust-powered HTTP server library for Node.js and Bun",
   "license": "MIT",
   "main": "index.js",

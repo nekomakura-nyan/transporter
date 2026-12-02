@@ -16,7 +16,7 @@ transporter-core = { path = "crates/transporter-core" }
 
 [package]
 name = "transporter-node"
-version.workspace = true
+version = "0.0.1"
 edition.workspace = true
 # napi-rs 3.x requires 1.88; the core/abi crates keep MSRV 1.85.
 rust-version = "1.88"
