@@ -693,13 +693,16 @@ v0.1 は **Windows x64 と Linux x64 のみ**をビルド・配布する
 
 ### 14.4 ツールチェーン方針
 
-- `rust-toolchain.toml` で開発ツールチェーンを `1.98.0` に固定
+- `rust-toolchain.toml` で開発ツールチェーンを `1.98` に固定
   （`rustfmt` / `clippy` を含む）。
-- 各クレートの `Cargo.toml` は `edition = "2024"`、`rust-version = "1.85"`。
+- core/abi は `edition = "2024"`、`rust-version = "1.85"`。
   edition 2024 の最低要件が 1.85 のため、MSRV と一致する。
+- N-API バインディング（`transporter-node`）は napi-rs 3.x が 1.88 を
+  要求するため `rust-version = "1.88"`。公開クレートではない。
 - CI は 2 系統:
   - `stable`（1.98 系）: テスト・clippy・ビルド・ベンチ
-  - `1.85.0`: `cargo check --all-targets` のみ（MSRV の担保）
+  - `1.85.0`: `cargo check -p transporter-abi -p transporter-core --all-targets`
+    のみ（core/abi の MSRV 担保）
 - Node は 22 と 24 のマトリクス、Bun は 1.4 系で結合テスト。
 - `npm` の `engines.node` は `>=22`。Bun は `package.json` の
   `engines` に書かず README で明記する（npm が警告を出すため）。
@@ -877,7 +880,8 @@ npm と crates.io の両方で、実装前に行う「場所取り公開」を�
 ### 19.1 決定済み
 
 - facade クレートは**計画のみ**とし、v0.1 では実装しない（4.3）。
-- 開発ツールチェーンは Rust 1.98、edition 2024、MSRV 1.85。
+- 開発ツールチェーンは Rust 1.98、edition 2024。MSRV は core/abi が 1.85、
+  N-API バインディングが napi-rs の要件で 1.88。
 - Node.js の最低サポートは 22。Bun は 1.4 以上。
 - npm パッケージ名は `web-transporter`（未登録を確認済み）。
 - プラットフォームパッケージは unscoped の `web-transporter-<triple>`。

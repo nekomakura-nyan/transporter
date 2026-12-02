@@ -1,0 +1,42 @@
+{
+  "name": "web-transporter",
+  "version": "0.0.0",
+  "description": "Rust-powered HTTP server library for Node.js and Bun",
+  "license": "MIT",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nekomakura-nyan/transporter.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "napi": {
+    "binaryName": "web-transporter",
+    "targets": [
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu"
+    ]
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "web-transporter.*.node",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "napi build --platform --release",
+    "build:debug": "napi build --platform",
+    "test": "node tests/smoke.mjs",
+    "test:bun": "bun tests/smoke.mjs",
+    "test:all": "npm run test && npm run test:bun"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.11.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

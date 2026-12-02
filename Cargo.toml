@@ -1,0 +1,43 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/nekomakura-nyan/transporter"
+authors = ["Nekomakura"]
+
+[workspace.dependencies]
+transporter-abi = { path = "crates/transporter-abi" }
+transporter-core = { path = "crates/transporter-core" }
+
+[package]
+name = "transporter-node"
+version.workspace = true
+edition.workspace = true
+# napi-rs 3.x requires 1.88; the core/abi crates keep MSRV 1.85.
+rust-version = "1.88"
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "transporter_node"
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = "3.16"
+napi-derive = "3.7"
+transporter-abi.workspace = true
+transporter-core.workspace = true
+
+[build-dependencies]
+napi-build = "2.7"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

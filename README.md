@@ -1,0 +1,44 @@
+# web-transporter
+
+Rust-powered HTTP server library for Node.js 22+ and Bun 1.4+.
+The native core is written in Rust and exposed through N-API.
+
+> Status: **M0** — workspace, adapter seams and the N-API smoke test.
+> The HTTP server and router arrive in M2/M3.
+
+## Layout
+
+```
+crates/transporter-abi    # std-only traits and value types (the adapter seam)
+crates/transporter-core   # router / pipeline / lifecycle (M1+)
+src/                      # N-API binding (cdylib)
+tests/smoke.mjs           # Node and Bun smoke test
+```
+
+## Build and test
+
+Requirements: Rust 1.98 (core/abi MSRV 1.85, N-API binding 1.88),
+Node.js 22+, Bun 1.4+.
+
+```powershell
+cargo test
+npm install
+npm run build
+npm run test:all   # node tests/smoke.mjs && bun tests/smoke.mjs
+```
+
+The release build produces `web-transporter.<triple>.node` plus the generated
+`index.js` / `index.d.ts` loader.
+
+## Design
+
+See [DESIGN.md](DESIGN.md). Key decisions:
+
+- The core depends only on `transporter-abi`; external crates are isolated in
+  adapter crates and can be replaced.
+- Only MIT (or MIT-optional dual-licensed) dependencies are allowed.
+- v0.1 targets Node.js 22+, Bun 1.4+, Windows x64 and Linux x64.
+
+## License
+
+MIT
