@@ -1,4 +1,4 @@
-//! Core state and the no-op adapters used to prove the adapter seams.
+//! Core state, routing, and the no-op adapters used to prove the adapter seams.
 //!
 //! This crate depends only on `transporter-abi`. Tokio, hyper, rayon, moka,
 //! flume, tracing and napi are intentionally absent here; they live in
@@ -6,6 +6,9 @@
 
 #![forbid(unsafe_code)]
 
+pub mod router;
+
+pub use router::{MatchResult, RouteError, RouteMatch, Router};
 pub use transporter_abi as abi;
 
 use std::io;
