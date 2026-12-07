@@ -1,0 +1,12 @@
+[package]
+name = "adapter-rt-tokio"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.88"
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+transporter-abi.workspace = true
+tokio = { version = "1.54", features = ["rt-multi-thread", "net", "time", "sync", "macros", "signal"] }

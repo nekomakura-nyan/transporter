@@ -3,8 +3,8 @@
 Rust-powered HTTP server library for Node.js 22+ and Bun 1.4+.
 The native core is written in Rust and exposed through N-API.
 
-> Status: **M0** — workspace, adapter seams and the N-API smoke test.
-> The HTTP server and router arrive in M2/M3.
+> Status: **M2** — HTTP/1.1 server (`cargo run -p transporter-server`),
+> adapter seams for runtime and HTTP. The JS API and router arrive in M3.
 
 ## Layout
 
@@ -20,7 +20,14 @@ tests/smoke.mjs           # Node and Bun smoke test
 Requirements: Rust 1.98 (core/abi MSRV 1.85, N-API binding 1.88),
 Node.js 22+, Bun 1.4+.
 
+Run the HTTP server:
+
 ```powershell
+cargo run -p transporter-server
+# then open http://127.0.0.1:4040/
+```
+
+Library build and tests:
 cargo test
 npm install
 npm run build

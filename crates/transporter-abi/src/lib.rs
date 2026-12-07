@@ -266,6 +266,11 @@ pub trait Clock: Send + Sync + 'static {
     fn monotonic_ms(&self) -> u64;
 }
 
+/// Application handler invoked by an HTTP adapter.
+pub trait Handler: Send + Sync + 'static {
+    fn handle(&self, request: Request) -> BoxFuture<'static, Response>;
+}
+
 /// The HTTP implementation seam. Adapter: hyper (later: a native codec).
 pub trait HttpEngine: Send + Sync + 'static {
     type Conn: Send + 'static;

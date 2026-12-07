@@ -1,0 +1,19 @@
+[package]
+name = "transporter-server"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.88"
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "transporter-server"
+path = "src/main.rs"
+
+[dependencies]
+transporter-abi.workspace = true
+transporter-core.workspace = true
+adapter-rt-tokio = { path = "../adapter-rt-tokio" }
+adapter-http-hyper = { path = "../adapter-http-hyper" }
+tokio = { version = "1.54", features = ["rt-multi-thread", "net", "time", "sync", "macros", "signal"] }
