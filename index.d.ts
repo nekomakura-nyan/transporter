@@ -9,17 +9,52 @@
  */
 export declare const __napiBindingTarget: 'native' | 'wasm32-wasi' | 'wasm32-wasip1'
 
-/** Version of the `transporter-abi` seam. */
+export declare class NativeRouter {
+  constructor()
+  isEmpty(): boolean
+  add(method: string, pattern: string, handlerId: number): number
+  len(): number
+}
+
+export declare class NativeServer {
+  constructor(options: ServerOptions, router: NativeRouter, dispatch: (arg: string) => void)
+  listen(): Promise<void>
+  close(): Promise<void>
+  get port(): number
+  respond(requestId: number, status: number, headers: Array<JsHeader>, body: Buffer): void
+}
+
 export declare function abiVersion(): number
 
-/** Human-readable core banner. */
 export declare function describe(): string
 
-/** Minimal round-trip used by the M0 smoke test. */
+export interface DispatchArg {
+  requestId: number
+  handlerId: number
+  method: string
+  path: string
+  params: Record<string, string>
+  query: string
+  headers: Array<JsHeader>
+  body: Buffer
+  traceId: string
+}
+
 export declare function hello(name?: string | undefined | null): string
 
-/** The Rust target this addon was built for, e.g. `x86_64-windows`. */
+export interface JsHeader {
+  name: string
+  value: string
+}
+
 export declare function nativeTarget(): string
 
-/** Version of the native binding crate. */
+export interface ServerOptions {
+  port?: number
+  host?: string
+  maxBodyBytes?: number
+  handlerTimeoutMs?: number
+  maxInFlight?: number
+}
+
 export declare function version(): string

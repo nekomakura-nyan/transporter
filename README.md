@@ -3,8 +3,9 @@
 Rust-powered HTTP server library for Node.js 22+ and Bun 1.4+.
 The native core is written in Rust and exposed through N-API.
 
-> Status: **M2** — HTTP/1.1 server (`cargo run -p transporter-server`),
-> adapter seams for runtime and HTTP. The JS API and router arrive in M3.
+> Status: **M3** — JS API (`Router`, `createServer`, `Context`), middleware
+> onion, params, JSON, error mapping. HTTP/2, TLS, WebSocket and static files
+> are out of scope for v0.1.
 
 ## Layout
 

@@ -3,9 +3,7 @@
 use std::future::Future;
 use std::io;
 use std::net::SocketAddr;
-use std::str::FromStr;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use bytes::Bytes;
 use http::{HeaderName, HeaderValue, StatusCode};
@@ -19,10 +17,9 @@ use hyper_util::server::conn::auto;
 use tokio::net::TcpListener;
 use transporter_abi::{Handler, Method, Request as AbiRequest, Response as AbiResponse};
 
-/// A small HTTP/1.1 server built on hyper.
 pub struct HyperServer<H> {
     handler: Arc<H>,
-    addr: SocketAddr,
+    listener: TcpListener,
 }
 
 impl<H> HyperServer<H>
@@ -30,20 +27,26 @@ where
     H: Handler + Clone + Send + Sync + 'static,
 {
     pub async fn bind(addr: SocketAddr, handler: H) -> io::Result<Self> {
+        let listener = TcpListener::bind(addr).await?;
         Ok(Self {
             handler: Arc::new(handler),
-            addr,
+            listener,
         })
+    }
+
+    pub fn local_addr(&self) -> io::Result<SocketAddr> {
+        self.listener.local_addr()
     }
 
     pub async fn serve_until_shutdown<F>(self, shutdown: F) -> io::Result<()>
     where
         F: Future<Output = ()> + Send + 'static,
     {
-        let listener = TcpListener::bind(self.addr).await?;
-        let local = listener.local_addr()?;
+        let local = self.listener.local_addr()?;
         println!("transporter: listening on http://{local}");
 
+        let listener = self.listener;
+        let handler = self.handler;
         let mut shutdown = Box::pin(shutdown);
         loop {
             tokio::select! {
@@ -53,14 +56,16 @@ where
                     match accepted {
                         Ok((stream, peer)) => {
                             let io = TokioIo::new(stream);
-                            let handler = self.handler.clone();
+                            let handler = handler.clone();
                             tokio::spawn(async move {
                                 let service = service_fn(move |req: Request<Incoming>| {
                                     let handler = handler.clone();
                                     async move { handle_request(handler, req, peer).await }
                                 });
-                                let builder = auto::Builder::new(tokio::runtime::Handle::current());
-                                if let Err(error) = builder.serve_connection(io, service).await {
+                                if let Err(error) = auto::Builder::new(tokio::runtime::Handle::current())
+                                    .serve_connection(io, service)
+                                    .await
+                                {
                                     eprintln!("transporter: connection error: {error}");
                                 }
                             });
@@ -75,7 +80,7 @@ where
     }
 }
 
-static REQUEST_ID: AtomicU64 = AtomicU64::new(1);
+static REQUEST_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 async fn handle_request<H>(
     handler: Arc<H>,
@@ -85,7 +90,7 @@ async fn handle_request<H>(
 where
     H: Handler + Send + Sync + 'static,
 {
-    let id = REQUEST_ID.fetch_add(1, Ordering::Relaxed);
+    let id = REQUEST_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 
     let abi_request = match convert_request(id, request, peer).await {
         Ok(request) => request,
@@ -140,8 +145,10 @@ fn convert_response(response: AbiResponse) -> HyperResponse<Full<Bytes>> {
     let status = StatusCode::from_u16(response.status).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
     let mut builder = HyperResponse::builder().status(status);
     for (name, value) in response.headers {
-        if let (Ok(name), Ok(value)) = (HeaderName::from_str(&name), HeaderValue::from_str(&value))
-        {
+        if let (Ok(name), Ok(value)) = (
+            HeaderName::from_lowercase(name.as_bytes()),
+            HeaderValue::from_str(&value),
+        ) {
             builder = builder.header(name, value);
         }
     }
