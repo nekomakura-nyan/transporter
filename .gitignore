@@ -4,3 +4,6 @@ target/
 npm/
 *.log
 .DS_Store
+
+# napi-rs filesystem transaction recovery files
+..web-transporter.*.tmp
